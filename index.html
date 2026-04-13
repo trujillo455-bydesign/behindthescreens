@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Behind the Screens — Free Casting & Talent Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: { 950: '#08080c', 900: '#0f0f14', 800: '#1a1a24', 700: '#252535', 600: '#35354a' },
+            navy: { 900: '#0a0e1a', 800: '#111827', 700: '#1e2a4a' },
+            gold: { 600: '#b8922e', 500: '#d4a843', 400: '#e4be6a', 300: '#f0d48a', 200: '#f7e8ba' },
+            cream: { DEFAULT: '#faf5e8', 100: '#f5eed8' },
+            rose: { 500: '#e85d75' }
+          },
+          fontFamily: {
+            display: ['"Playfair Display"', 'serif'],
+            body: ['"DM Sans"', 'sans-serif']
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.5s ease-out forwards',
+            'slide-up': 'slideUp 0.6s ease-out forwards',
+            'shimmer': 'shimmer 2.5s ease-in-out infinite',
+            'pulse-gold': 'pulseGold 2s ease-in-out infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes shimmer { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+    @keyframes pulseGold { 0%, 100% { box-shadow: 0 0 0 0 rgba(212,168,67,0.3); } 50% { box-shadow: 0 0 20px 5px rgba(212,168,67,0.15); } }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .page-section { display: none; }
+    .page-section.active { display: block; animation: fadeIn 0.35s ease-out; }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0f0f14; }
+    ::-webkit-scrollbar-thumb { background: #35354a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #d4a843; }
+
+    .gold-line { height: 1px; background: linear-gradient(90deg, transparent, #d4a843, transparent); }
+    .card-hover { transition: transform 0.3s, box-shadow 0.3s; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(212,168,67,0.1); }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge-film { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .badge-tv { background: rgba(168,85,247,0.15); color: #c084fc; }
+    .badge-commercial { background: rgba(34,197,94,0.15); color: #4ade80; }
+    .badge-theater { background: rgba(244,63,94,0.15); color: #fb7185; }
+    .badge-voiceover { background: rgba(251,191,36,0.15); color: #fbbf24; }
+    .badge-modeling { background: rgba(236,72,153,0.15); color: #f472b6; }
+    .badge-ugc { background: rgba(45,212,191,0.15); color: #2dd4bf; }
+    .badge-crew { background: rgba(156,163,175,0.15); color: #9ca3af; }
+
+    .filter-select {
+      background: #1a1a24;
+      border: 1px solid #35354a;
+      color: #faf5e8;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      transition: border-color 0.2s;
+    }
+    .filter-select:focus { border-color: #d4a843; outline: none; }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4a843, #b8922e);
+      color: #0f0f14;
+      font-weight: 600;
+      padding: 10px 24px;
+      border-radius: 8px;
+      transition: all 0.3s;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-gold:hover { background: linear-gradient(135deg, #e4be6a, #d4a843); transform: translateY(-1px); box-shadow: 0 4px 15px rgba(212,168,67,0.3); }
+
+    .btn-outline {
+      border: 1px solid #d4a843;
+      color: #d4a843;
+      font-weight: 500;
+      padding: 10px 24px;
+      border-radius: 8px;
+      transition: all 0.3s;
+      background: transparent;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: rgba(212,168,67,0.1); }
+
+    .input-field {
+      background: #1a1a24;
+      border: 1px solid #35354a;
+      color: #faf5e8;
+      padding: 10px 14px;
+      border-radius: 8px;
+      width: 100%;
+      font-size: 0.9rem;
+      transition: border-color 0.2s;
+    }
+    .input-field:focus { border-color: #d4a843; outline: none; }
+    .input-field::placeholder { color: #6b7280; }
+
+    textarea.input-field { resize: vertical; min-height: 100px; }
+    select.input-field { cursor: pointer; }
+  </style>
+</head>
+<body class="bg-charcoal-900 text-cream font-body min-h-screen flex flex-col">
+
+  <!-- NAVIGATION -->
+  <nav id="main-nav" class="fixed top-0 left-0 right-0 z-50 bg-charcoal-900/90 backdrop-blur-md border-b border-charcoal-700/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <a href="#/" class="flex items-center gap-2 group" onclick="navigate('home')">
+        <div class="w-8 h-8 rounded bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-charcoal-900 font-display font-bold text-sm">B</div>
+        <span class="font-display text-lg font-semibold text-cream group-hover:text-gold-400 transition-colors">Behind the Screens</span>
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm">
+        <a href="#/jobs" class="nav-link text-cream/70 hover:text-gold-400 transition-colors" data-page="jobs">Browse Jobs</a>
+        <a href="#/post" class="nav-link text-cream/70 hover:text-gold-400 transition-colors" data-page="post">Post a Job</a>
+        <a href="#/talent" class="nav-link text-cream/70 hover:text-gold-400 transition-colors" data-page="talent">Talent Directory</a>
+        <a href="#/editorial" class="nav-link text-cream/70 hover:text-gold-400 transition-colors" data-page="editorial">Advice</a>
+        <a href="#/checker" class="nav-link text-cream/70 hover:text-gold-400 transition-colors relative" data-page="checker">
+          BTS Checker
+          <span class="absolute -top-2 -right-6 text-[0.6rem] bg-gold-500 text-charcoal-900 font-bold px-1.5 py-0.5 rounded-full">BETA</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="auth-signed-out" class="flex items-center gap-2">
+          <button onclick="openAuthModal('signin')" class="btn-outline text-sm py-2 px-4 flex items-center gap-2">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Sign In
+          </button>
+          <button onclick="openAuthModal('signup')" class="btn-gold text-sm py-2 px-4">Sign Up Free</button>
+        </div>
+        <div id="auth-signed-in" class="hidden flex items-center gap-3">
+          <a href="#/dashboard" class="text-sm text-cream/70 hover:text-gold-400 transition-colors" data-page="dashboard">Dashboard</a>
+          <div class="relative">
+            <button onclick="toggleUserMenu()" id="user-avatar-btn" class="w-8 h-8 rounded-full bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-charcoal-900 font-bold text-sm cursor-pointer"></button>
+            <div id="user-menu" class="hidden absolute right-0 top-10 w-48 bg-charcoal-800 border border-charcoal-700 rounded-lg shadow-xl py-2 z-50">
+              <a href="#/dashboard" class="block px-4 py-2 text-sm text-cream/80 hover:text-gold-400 hover:bg-charcoal-700 transition-colors">My Dashboard</a>
+              <button onclick="signOut()" class="w-full text-left px-4 py-2 text-sm text-rose-500 hover:bg-charcoal-700 transition-colors">Sign Out</button>
+            </div>
+          </div>
+        </div>
+        <button onclick="toggleMobileMenu()" class="md:hidden text-cream/70 hover:text-gold-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-charcoal-800 border-t border-charcoal-700 px-4 py-3 space-y-2">
+      <a href="#/jobs" class="block text-sm text-cream/70 hover:text-gold-400 py-1">Browse Jobs</a>
+      <a href="#/post" class="block text-sm text-cream/70 hover:text-gold-400 py-1">Post a Job</a>
+      <a href="#/talent" class="block text-sm text-cream/70 hover:text-gold-400 py-1">Talent Directory</a>
+      <a href="#/editorial" class="block text-sm text-cream/70 hover:text-gold-400 py-1">Advice</a>
+      <a href="#/checker" class="block text-sm text-cream/70 hover:text-gold-400 py-1">BTS Checker <span class="text-[0.6rem] bg-gold-500 text-charcoal-900 font-bold px-1.5 py-0.5 rounded-full ml-1">BETA</span></a>
+    </div>
+  </nav>
+
+  <!-- AUTH MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+    <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl p-8 w-full max-w-sm mx-4 shadow-2xl relative">
+      <button onclick="closeAuthModal()" class="absolute top-4 right-4 text-cream/40 hover:text-cream transition-colors text-xl">&times;</button>
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center mx-auto mb-4 text-charcoal-900 font-display font-bold text-lg">B</div>
+        <!-- Tabs -->
+        <div class="flex justify-center gap-1 bg-charcoal-900 rounded-lg p-1 mb-4">
+          <button onclick="switchAuthTab('signin')" id="auth-tab-signin" class="auth-tab flex-1 py-2 px-4 text-sm font-medium rounded-md bg-charcoal-700 text-cream transition-colors">Sign In</button>
+          <button onclick="switchAuthTab('signup')" id="auth-tab-signup" class="auth-tab flex-1 py-2 px-4 text-sm font-medium rounded-md text-cream/50 transition-colors hover:text-cream/70">Sign Up</button>
+        </div>
+      </div>
+
+      <!-- Sign In Panel -->
+      <div id="auth-panel-signin" class="auth-panel">
+        <p class="text-sm text-cream/40 text-center mb-5">Welcome back — sign in to continue</p>
+        <button id="google-signin-btn" onclick="signIn()" class="w-full flex items-center justify-center gap-3 bg-white text-gray-800 font-medium py-3 px-4 rounded-lg hover:bg-gray-100 transition-colors mb-4">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Sign in with Google
+        </button>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="gold-line flex-1"></div>
+          <span class="text-xs text-cream/30">or</span>
+          <div class="gold-line flex-1"></div>
+        </div>
+        <div class="space-y-3">
+          <input type="email" class="input-field" placeholder="Email address">
+          <input type="password" class="input-field" placeholder="Password">
+          <button onclick="signIn()" class="btn-gold w-full py-3">Sign In</button>
+        </div>
+        <p class="text-xs text-cream/30 text-center mt-4">Don't have an account? <button onclick="switchAuthTab('signup')" class="text-gold-400 hover:text-gold-300 transition-colors">Sign up free</button></p>
+      </div>
+
+      <!-- Sign Up Panel -->
+      <div id="auth-panel-signup" class="auth-panel hidden">
+        <p class="text-sm text-cream/40 text-center mb-5">Create your free account</p>
+        <button onclick="signUp()" id="google-signup-btn" class="w-full flex items-center justify-center gap-3 bg-white text-gray-800 font-medium py-3 px-4 rounded-lg hover:bg-gray-100 transition-colors mb-4">
+          <svg class="w-5 h-5" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+          Sign up with Google
+        </button>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="gold-line flex-1"></div>
+          <span class="text-xs text-cream/30">or</span>
+          <div class="gold-line flex-1"></div>
+        </div>
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <input type="text" class="input-field" placeholder="First name">
+            <input type="text" class="input-field" placeholder="Last name">
+          </div>
+          <input type="email" class="input-field" placeholder="Email address">
+          <input type="password" class="input-field" placeholder="Create password">
+          <select class="input-field" id="signup-role">
+            <option value="">I am a...</option>
+            <option>Actor / Performer</option>
+            <option>Model</option>
+            <option>Voiceover Artist</option>
+            <option>Crew / Production</option>
+            <option>Content Creator</option>
+            <option>Casting Director / Producer</option>
+          </select>
+          <button onclick="signUp()" class="btn-gold w-full py-3">Create Free Account</button>
+        </div>
+        <p class="text-xs text-cream/30 text-center mt-4">Already have an account? <button onclick="switchAuthTab('signin')" class="text-gold-400 hover:text-gold-300 transition-colors">Sign in</button></p>
+        <p class="text-xs text-cream/30 text-center mt-2">By signing up you agree to our <a href="#" class="text-cream/50 hover:text-gold-400 transition-colors">Terms</a> and <a href="#" class="text-cream/50 hover:text-gold-400 transition-colors">Privacy Policy</a></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE SECTIONS -->
+  <main class="flex-1 pt-16">
+    <section id="page-home" class="page-section">
+      <!-- Hero -->
+      <div class="relative min-h-[90vh] flex items-center overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-charcoal-950 via-navy-900 to-charcoal-900"></div>
+        <div class="absolute inset-0 opacity-10" style="background: radial-gradient(ellipse at 30% 50%, rgba(212,168,67,0.3), transparent 60%), radial-gradient(ellipse at 70% 20%, rgba(30,42,74,0.8), transparent 50%);"></div>
+        <!-- Decorative film strip -->
+        <div class="absolute top-0 right-0 w-1/3 h-full opacity-[0.04]" style="background: repeating-linear-gradient(0deg, transparent, transparent 40px, #d4a843 40px, #d4a843 42px);"></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+          <div class="max-w-3xl">
+            <div class="inline-block mb-6">
+              <span class="text-gold-400 text-xs font-semibold uppercase tracking-[0.25em] border border-gold-500/30 rounded-full px-4 py-1.5">100% Free — No Subscription Ever</span>
+            </div>
+            <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl font-bold text-cream leading-[1.1] mb-6">
+              Your Next Role<br>
+              <span class="text-gold-400 italic">Starts Here</span>
+            </h1>
+            <p class="text-lg sm:text-xl text-cream/60 leading-relaxed mb-10 max-w-xl">
+              Thousands of casting calls, auditions, and crew gigs — all free. No paywall between you and your next opportunity.
+            </p>
+            <div class="flex flex-wrap gap-4 mb-16">
+              <a href="#/jobs" class="btn-gold text-base px-8 py-3 inline-flex items-center gap-2">
+                Browse Castings
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </a>
+              <a href="#/talent" class="btn-outline text-base px-8 py-3 inline-block">Join as Talent</a>
+            </div>
+            <!-- Stats -->
+            <div class="flex flex-wrap gap-8 sm:gap-12">
+              <div>
+                <div class="text-3xl font-display font-bold text-gold-400">12,000+</div>
+                <div class="text-xs text-cream/40 uppercase tracking-wider mt-1">Casting Calls</div>
+              </div>
+              <div>
+                <div class="text-3xl font-display font-bold text-gold-400">8,500</div>
+                <div class="text-xs text-cream/40 uppercase tracking-wider mt-1">Registered Talent</div>
+              </div>
+              <div>
+                <div class="text-3xl font-display font-bold text-gold-400">300+</div>
+                <div class="text-xs text-cream/40 uppercase tracking-wider mt-1">Productions</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works -->
+      <div class="bg-charcoal-800/50 py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 class="font-display text-3xl font-bold text-center mb-4">How It Works</h2>
+          <div class="gold-line max-w-[60px] mx-auto mb-12"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="text-center p-6">
+              <div class="w-14 h-14 rounded-full bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-5">
+                <span class="font-display text-2xl font-bold text-gold-400">1</span>
+              </div>
+              <h3 class="font-display text-lg font-semibold mb-3">Create Your Profile</h3>
+              <p class="text-sm text-cream/50 leading-relaxed">Sign in with Google, upload your headshot, add your skills and experience. It takes two minutes.</p>
+            </div>
+            <div class="text-center p-6">
+              <div class="w-14 h-14 rounded-full bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-5">
+                <span class="font-display text-2xl font-bold text-gold-400">2</span>
+              </div>
+              <h3 class="font-display text-lg font-semibold mb-3">Browse & Apply</h3>
+              <p class="text-sm text-cream/50 leading-relaxed">Filter castings by type, location, and pay. Apply directly — unlimited submissions, always free.</p>
+            </div>
+            <div class="text-center p-6">
+              <div class="w-14 h-14 rounded-full bg-gold-500/10 border border-gold-500/20 flex items-center justify-center mx-auto mb-5">
+                <span class="font-display text-2xl font-bold text-gold-400">3</span>
+              </div>
+              <h3 class="font-display text-lg font-semibold mb-3">Get Cast & Get Paid</h3>
+              <p class="text-sm text-cream/50 leading-relaxed">Casting directors hire and pay directly through the platform. Secure payments, minimal fees — you only pay when work is booked.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Model -->
+      <div class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="max-w-3xl mx-auto text-center mb-12">
+            <span class="text-gold-400 text-xs font-semibold uppercase tracking-[0.25em] border border-gold-500/30 rounded-full px-4 py-1.5 inline-block mb-6">Zero Upfront Costs</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4">Pay Only When You Book</h2>
+            <p class="text-cream/50 leading-relaxed">No subscriptions. No monthly fees. Behind the Screens takes a small service fee only when a job is completed and payment is processed through the platform.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            <div class="bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-6 text-center card-hover">
+              <div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+              </div>
+              <h3 class="font-display text-lg font-semibold mb-2">For Talent</h3>
+              <div class="text-3xl font-display font-bold text-gold-400 mb-1">2.5%</div>
+              <p class="text-sm text-cream/40">of job payment</p>
+              <div class="gold-line my-4"></div>
+              <ul class="text-sm text-cream/50 space-y-2 text-left">
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Free to join & apply</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Unlimited submissions</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Secure payment processing</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Only charged when paid</li>
+              </ul>
+            </div>
+            <div class="bg-gradient-to-b from-gold-500/10 to-charcoal-800 border border-gold-500/30 rounded-xl p-6 text-center card-hover relative">
+              <div class="absolute -top-3 left-1/2 -translate-x-1/2">
+                <span class="text-[0.6rem] bg-gold-500 text-charcoal-900 font-bold px-3 py-1 rounded-full uppercase tracking-wider">How It Works</span>
+              </div>
+              <div class="mt-4 mb-6">
+                <svg class="w-10 h-10 text-gold-400 mx-auto" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"/></svg>
+              </div>
+              <p class="text-sm text-cream/60 leading-relaxed mb-4">When a casting director hires talent and processes payment through Behind the Screens:</p>
+              <div class="space-y-3 text-left">
+                <div class="bg-charcoal-900/50 rounded-lg p-3">
+                  <div class="text-xs text-cream/30 mb-1">Example: $1,000 job</div>
+                  <div class="flex justify-between text-sm"><span class="text-cream/60">Talent receives</span><span class="font-semibold text-emerald-400">$975.00</span></div>
+                  <div class="flex justify-between text-sm"><span class="text-cream/60">Employer pays</span><span class="font-semibold text-cream/80">$1,050.00</span></div>
+                  <div class="flex justify-between text-sm"><span class="text-cream/60">Platform fee</span><span class="font-semibold text-gold-400">$75.00</span></div>
+                </div>
+              </div>
+              <p class="text-xs text-cream/30 mt-4">Total platform fee: 7.5% combined</p>
+            </div>
+            <div class="bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-6 text-center card-hover">
+              <div class="w-12 h-12 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6 text-blue-400" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z"/></svg>
+              </div>
+              <h3 class="font-display text-lg font-semibold mb-2">For Employers</h3>
+              <div class="text-3xl font-display font-bold text-gold-400 mb-1">5%</div>
+              <p class="text-sm text-cream/40">of job payment</p>
+              <div class="gold-line my-4"></div>
+              <ul class="text-sm text-cream/50 space-y-2 text-left">
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Free to post jobs</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Access full talent pool</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Built-in contracts & payments</li>
+                <li class="flex items-center gap-2"><span class="text-emerald-400">✓</span> Only charged when you hire</li>
+              </ul>
+            </div>
+          </div>
+          <div class="text-center mt-10">
+            <p class="text-sm text-cream/30 max-w-lg mx-auto">Compare: Backstage charges $12.99–$39.99/month just to <em>apply</em>. With Behind the Screens, you pay nothing until you're actually working.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Castings Preview -->
+      <div class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between mb-10">
+            <div>
+              <h2 class="font-display text-3xl font-bold">Featured Castings</h2>
+              <p class="text-cream/40 text-sm mt-2">Fresh opportunities posted this week</p>
+            </div>
+            <a href="#/jobs" class="btn-outline text-sm py-2 px-5 hidden sm:inline-block">View All</a>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="featured-jobs"></div>
+        </div>
+      </div>
+    </section>
+    <section id="page-jobs" class="page-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+          <h1 class="font-display text-4xl font-bold mb-2">Browse Castings</h1>
+          <p class="text-cream/40">Find your next role, gig, or crew position</p>
+        </div>
+        <!-- Filters -->
+        <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-5 mb-8">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Casting Type</label>
+              <select id="filter-type" class="filter-select w-full" onchange="renderJobs()">
+                <option value="">All Types</option>
+                <option>Film</option><option>TV</option><option>Commercial</option><option>Theater</option>
+                <option>Voiceover</option><option>Modeling</option><option>UGC</option><option>Crew</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Location</label>
+              <input type="text" id="filter-location" class="filter-select w-full" placeholder="Any location" oninput="renderJobs()">
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Pay</label>
+              <select id="filter-pay" class="filter-select w-full" onchange="renderJobs()">
+                <option value="">All</option><option>Paid</option><option>Unpaid</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Experience</label>
+              <select id="filter-exp" class="filter-select w-full" onchange="renderJobs()">
+                <option value="">Any Level</option><option>Open Call</option><option>Some Experience</option><option>Professional</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Sort By</label>
+              <select id="filter-sort" class="filter-select w-full" onchange="renderJobs()">
+                <option value="newest">Newest</option><option value="deadline">Deadline Soon</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center justify-between">
+            <span id="jobs-count" class="text-xs text-cream/30"></span>
+            <button onclick="clearJobFilters()" class="text-xs text-gold-400 hover:text-gold-300 transition-colors">Clear Filters</button>
+          </div>
+        </div>
+        <!-- Job Cards Grid -->
+        <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+    <section id="page-talent" class="page-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+          <h1 class="font-display text-4xl font-bold mb-2">Talent Directory</h1>
+          <p class="text-cream/40">Discover actors, models, voice artists, and crew</p>
+        </div>
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-2 mb-8">
+          <button onclick="filterTalent('')" class="talent-filter-btn badge bg-gold-500/20 text-gold-400 px-4 py-1.5 text-sm cursor-pointer hover:bg-gold-500/30 transition-colors" data-type="">All</button>
+          <button onclick="filterTalent('Actor')" class="talent-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-type="Actor">Actors</button>
+          <button onclick="filterTalent('Model')" class="talent-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-type="Model">Models</button>
+          <button onclick="filterTalent('Voiceover')" class="talent-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-type="Voiceover">Voice Artists</button>
+          <button onclick="filterTalent('Crew')" class="talent-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-type="Crew">Crew</button>
+        </div>
+        <!-- Talent Grid -->
+        <div id="talent-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+      </div>
+      <!-- Talent Detail Modal -->
+      <div id="talent-modal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div class="bg-charcoal-800 border border-charcoal-700 rounded-2xl w-full max-w-2xl mx-4 max-h-[85vh] overflow-y-auto shadow-2xl" id="talent-modal-content"></div>
+      </div>
+    </section>
+    <section id="page-post" class="page-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+          <h1 class="font-display text-4xl font-bold mb-2">Post a Casting Call</h1>
+          <p class="text-cream/40">Reach thousands of talent — completely free</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Form -->
+          <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-6 space-y-5">
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Job Title *</label>
+              <input type="text" id="post-title" class="input-field" placeholder="e.g. Lead Role — 'My Film'" oninput="updatePostPreview()">
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Production Name</label>
+              <input type="text" id="post-production" class="input-field" placeholder="e.g. Silverline Pictures" oninput="updatePostPreview()">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Casting Type *</label>
+                <select id="post-type" class="input-field" onchange="updatePostPreview()">
+                  <option value="">Select type</option>
+                  <option>Film</option><option>TV</option><option>Commercial</option><option>Theater</option>
+                  <option>Voiceover</option><option>Modeling</option><option>UGC</option><option>Crew</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Experience Level</label>
+                <select id="post-exp" class="input-field" onchange="updatePostPreview()">
+                  <option>Open Call</option><option>Some Experience</option><option>Professional</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Description *</label>
+              <textarea id="post-desc" class="input-field" placeholder="Describe the role, requirements, and any details talent should know..." oninput="updatePostPreview()"></textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Location</label>
+                <input type="text" id="post-location" class="input-field" placeholder="e.g. Los Angeles, CA" oninput="updatePostPreview()">
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Pay</label>
+                <input type="text" id="post-pay" class="input-field" placeholder="e.g. $500/day" oninput="updatePostPreview()">
+              </div>
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Deadline</label>
+              <input type="date" id="post-deadline" class="input-field" oninput="updatePostPreview()">
+            </div>
+            <div>
+              <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Contact Email</label>
+              <input type="email" id="post-email" class="input-field" placeholder="casting@example.com">
+            </div>
+            <button onclick="submitJob()" class="btn-gold w-full py-3 mt-2">Post Casting Call</button>
+            <div id="post-success" class="hidden text-center py-4">
+              <div class="text-green-400 text-lg font-semibold mb-1">Casting call posted!</div>
+              <p class="text-sm text-cream/40">Your listing is now live on <a href="#/jobs" class="text-gold-400 hover:underline">Browse Castings</a>.</p>
+            </div>
+          </div>
+          <!-- Live Preview -->
+          <div>
+            <div class="text-xs text-cream/40 uppercase tracking-wider mb-3">Live Preview</div>
+            <div id="post-preview" class="bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-5">
+              <div class="text-cream/30 text-sm italic">Start filling in the form to see a preview...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="page-editorial" class="page-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+          <h1 class="font-display text-4xl font-bold mb-2">Advice & Guides</h1>
+          <p class="text-cream/40">Expert insights to help you land your next role</p>
+        </div>
+        <!-- Category Tabs -->
+        <div class="flex flex-wrap gap-2 mb-8">
+          <button onclick="filterArticles('')" class="article-filter-btn badge bg-gold-500/20 text-gold-400 px-4 py-1.5 text-sm cursor-pointer hover:bg-gold-500/30 transition-colors" data-cat="">All</button>
+          <button onclick="filterArticles('Audition Prep')" class="article-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-cat="Audition Prep">Audition Prep</button>
+          <button onclick="filterArticles('Career Advice')" class="article-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-cat="Career Advice">Career Advice</button>
+          <button onclick="filterArticles('Industry News')" class="article-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-cat="Industry News">Industry News</button>
+          <button onclick="filterArticles('Acting Tips')" class="article-filter-btn badge bg-charcoal-700 text-cream/60 px-4 py-1.5 text-sm cursor-pointer hover:bg-charcoal-600 transition-colors" data-cat="Acting Tips">Acting Tips</button>
+        </div>
+        <!-- Articles Grid -->
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+    <section id="page-checker" class="page-section">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center gap-2 mb-4">
+            <h1 class="font-display text-4xl font-bold">BTS Checker</h1>
+            <span class="text-[0.65rem] bg-gold-500 text-charcoal-900 font-bold px-2 py-0.5 rounded-full uppercase">Beta</span>
+          </div>
+          <p class="text-cream/40 max-w-lg mx-auto">Tell us about your talents and goals, and we'll match you with the best opportunities and resources.</p>
+        </div>
+
+        <!-- Wizard -->
+        <div id="checker-wizard" class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-6 sm:p-8">
+          <!-- Progress -->
+          <div class="flex items-center justify-center gap-2 mb-8">
+            <div id="step-dot-1" class="w-3 h-3 rounded-full bg-gold-500 transition-colors"></div>
+            <div class="w-12 h-px bg-charcoal-600"></div>
+            <div id="step-dot-2" class="w-3 h-3 rounded-full bg-charcoal-600 transition-colors"></div>
+            <div class="w-12 h-px bg-charcoal-600"></div>
+            <div id="step-dot-3" class="w-3 h-3 rounded-full bg-charcoal-600 transition-colors"></div>
+          </div>
+
+          <!-- Step 1 -->
+          <div id="checker-step-1" class="checker-step">
+            <h3 class="font-display text-xl font-semibold mb-6">What are you looking for?</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Primary Interest</label>
+                <select id="checker-interest" class="input-field">
+                  <option value="">Select your field</option>
+                  <option>Acting</option><option>Modeling</option><option>Voiceover</option><option>Crew</option><option>Content Creation</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Preferred Genre/Area</label>
+                <select id="checker-genre" class="input-field">
+                  <option value="">Any</option>
+                  <option>Drama</option><option>Comedy</option><option>Horror/Thriller</option><option>Action</option><option>Documentary</option><option>Commercial</option><option>Fashion</option><option>Corporate</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Location Flexibility</label>
+                <select id="checker-location" class="input-field">
+                  <option>Local Only</option><option>Willing to Travel</option><option>Remote Only</option><option>Anywhere</option>
+                </select>
+              </div>
+            </div>
+            <button onclick="checkerNext(2)" class="btn-gold w-full mt-6">Next</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="checker-step-2" class="checker-step hidden">
+            <h3 class="font-display text-xl font-semibold mb-6">Tell us about you</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Experience Level</label>
+                <select id="checker-exp" class="input-field">
+                  <option>Complete Beginner</option><option>Some Training/Classes</option><option>A Few Credits</option><option>Working Professional</option><option>Veteran (10+ years)</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Your Skills & Talents</label>
+                <textarea id="checker-skills" class="input-field" placeholder="Describe your strengths, training, special abilities... e.g. 'I have improv training, I speak Spanish fluently, comfortable with stage combat'"></textarea>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Availability</label>
+                <select id="checker-avail" class="input-field">
+                  <option>Full-Time</option><option>Part-Time / Weekends</option><option>Flexible</option><option>Specific Dates Only</option>
+                </select>
+              </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+              <button onclick="checkerNext(1)" class="btn-outline flex-1">Back</button>
+              <button onclick="checkerNext(3)" class="btn-gold flex-1">Next</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="checker-step-3" class="checker-step hidden">
+            <h3 class="font-display text-xl font-semibold mb-6">Your preferences</h3>
+            <div class="space-y-4">
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Minimum Pay Preference</label>
+                <select id="checker-pay" class="input-field">
+                  <option>Any (including unpaid for experience)</option><option>Paid only</option><option>$500+ per gig</option><option>$1,000+ per gig</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">Union Status</label>
+                <select id="checker-union" class="input-field">
+                  <option>Non-Union</option><option>SAG-AFTRA</option><option>AEA</option><option>IATSE</option><option>No Preference</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-cream/40 uppercase tracking-wider mb-1.5 block">What's your main goal right now?</label>
+                <textarea id="checker-goals" class="input-field" placeholder="e.g. 'Build my reel with quality projects', 'Transition from theater to screen', 'Find steady voiceover work'"></textarea>
+              </div>
+            </div>
+            <div class="flex gap-3 mt-6">
+              <button onclick="checkerNext(2)" class="btn-outline flex-1">Back</button>
+              <button onclick="runChecker()" class="btn-gold flex-1">Get My Results</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div id="checker-results" class="hidden mt-8 space-y-6">
+          <div class="text-center mb-6">
+            <h2 class="font-display text-2xl font-bold text-gold-400">Your Personalized Results</h2>
+          </div>
+          <div id="checker-matches" class="space-y-4"></div>
+          <div id="checker-skills-rec" class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-6"></div>
+          <div id="checker-articles-rec" class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-6"></div>
+          <div class="text-center">
+            <button onclick="resetChecker()" class="btn-outline px-8">Start Over</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="page-dashboard" class="page-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Not signed in state -->
+        <div id="dash-noauth" class="text-center py-20">
+          <div class="w-16 h-16 rounded-full bg-charcoal-700 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-8 h-8 text-cream/30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
+          </div>
+          <h2 class="font-display text-2xl font-bold mb-2">Sign in to access your dashboard</h2>
+          <p class="text-cream/40 mb-6">Track applications, save jobs, and manage your profile</p>
+          <div class="flex justify-center gap-3">
+            <button onclick="openAuthModal('signin')" class="btn-outline px-8">Sign In</button>
+            <button onclick="openAuthModal('signup')" class="btn-gold px-8">Sign Up Free</button>
+          </div>
+        </div>
+        <!-- Signed in state -->
+        <div id="dash-auth" class="hidden">
+          <div class="flex items-center gap-4 mb-8">
+            <div class="w-14 h-14 rounded-full bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-charcoal-900 font-display font-bold text-xl" id="dash-avatar"></div>
+            <div>
+              <h1 class="font-display text-2xl font-bold" id="dash-name"></h1>
+              <p class="text-sm text-cream/40" id="dash-email"></p>
+            </div>
+          </div>
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-5 text-center">
+              <div class="text-2xl font-display font-bold text-gold-400" id="dash-apps">0</div>
+              <div class="text-xs text-cream/40 mt-1">Applications</div>
+            </div>
+            <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-5 text-center">
+              <div class="text-2xl font-display font-bold text-gold-400">247</div>
+              <div class="text-xs text-cream/40 mt-1">Profile Views</div>
+            </div>
+            <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-5 text-center">
+              <div class="text-2xl font-display font-bold text-gold-400" id="dash-saved">0</div>
+              <div class="text-xs text-cream/40 mt-1">Saved Jobs</div>
+            </div>
+            <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-5 text-center">
+              <div class="text-2xl font-display font-bold text-gold-400">3</div>
+              <div class="text-xs text-cream/40 mt-1">Messages</div>
+            </div>
+          </div>
+          <!-- Tabs -->
+          <div class="flex gap-1 border-b border-charcoal-700/50 mb-6">
+            <button onclick="switchDashTab('applications')" class="dash-tab px-4 py-2.5 text-sm font-medium text-gold-400 border-b-2 border-gold-500 transition-colors" data-tab="applications">My Applications</button>
+            <button onclick="switchDashTab('saved')" class="dash-tab px-4 py-2.5 text-sm font-medium text-cream/40 border-b-2 border-transparent hover:text-cream/70 transition-colors" data-tab="saved">Saved Jobs</button>
+            <button onclick="switchDashTab('postings')" class="dash-tab px-4 py-2.5 text-sm font-medium text-cream/40 border-b-2 border-transparent hover:text-cream/70 transition-colors" data-tab="postings">My Postings</button>
+          </div>
+          <div id="dash-tab-content"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-charcoal-950 border-t border-charcoal-700/50 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-7 h-7 rounded bg-gradient-to-br from-gold-500 to-gold-600 flex items-center justify-center text-charcoal-900 font-display font-bold text-xs">B</div>
+            <span class="font-display text-base font-semibold text-cream">Behind the Screens</span>
+          </div>
+          <p class="text-sm text-cream/40 leading-relaxed">The free casting & talent marketplace. No subscriptions. No barriers. Just opportunity.</p>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-gold-400 mb-3 uppercase tracking-wider">For Talent</h4>
+          <ul class="space-y-2 text-sm text-cream/50">
+            <li><a href="#/jobs" class="hover:text-gold-400 transition-colors">Browse Castings</a></li>
+            <li><a href="#/talent" class="hover:text-gold-400 transition-colors">Talent Directory</a></li>
+            <li><a href="#/checker" class="hover:text-gold-400 transition-colors">BTS Checker</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-gold-400 mb-3 uppercase tracking-wider">For Casting</h4>
+          <ul class="space-y-2 text-sm text-cream/50">
+            <li><a href="#/post" class="hover:text-gold-400 transition-colors">Post a Job</a></li>
+            <li><a href="#/talent" class="hover:text-gold-400 transition-colors">Search Talent</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-gold-400 mb-3 uppercase tracking-wider">Resources</h4>
+          <ul class="space-y-2 text-sm text-cream/50">
+            <li><a href="#/editorial" class="hover:text-gold-400 transition-colors">Advice & Guides</a></li>
+            <li><a href="#" class="hover:text-gold-400 transition-colors">Community</a></li>
+            <li><a href="#" class="hover:text-gold-400 transition-colors">Help Center</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="gold-line my-8"></div>
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/30">
+        <span>&copy; 2026 Behind the Screens. All rights reserved.</span>
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-gold-400 transition-colors">Terms</a>
+          <a href="#" class="hover:text-gold-400 transition-colors">Privacy</a>
+          <a href="#" class="hover:text-gold-400 transition-colors">Contact</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // ============ APP STATE ============
+    const AppState = {
+      user: null,
+      currentPage: 'home',
+      jobs: [],
+      talent: [],
+      articles: [],
+      filters: { jobs: {}, talent: {} }
+    };
+
+    // ============ MOCK DATA ============
+    AppState.jobs = [
+      { id: 1, title: "Lead Role — 'Meridian'", production: "Silverline Pictures", type: "Film", location: "Los Angeles, CA", pay: "$3,500/week", payType: "Paid", experience: "Professional", union: "SAG-AFTRA", description: "Seeking a female lead (25-35) for an indie psychological thriller. Must convey vulnerability and strength. Prior feature experience preferred.", deadline: "2026-04-25", posted: "2026-04-06" },
+      { id: 2, title: "Recurring Guest — 'Harbor Lights'", production: "Coastal Media", type: "TV", location: "Atlanta, GA", pay: "$1,800/episode", payType: "Paid", experience: "Some Experience", union: "Non-Union", description: "Male, 30-45, charming yet suspicious neighbor for a drama series. 3-episode arc with potential extension.", deadline: "2026-04-20", posted: "2026-04-05" },
+      { id: 3, title: "National Pizza Chain Campaign", production: "BrightSpark Agency", type: "Commercial", location: "Chicago, IL", pay: "$2,500 flat", payType: "Paid", experience: "Open Call", union: "Non-Union", description: "Fun, energetic talent (18-30) for a national TV/web commercial. All ethnicities. Must be comfortable with comedy improv.", deadline: "2026-04-18", posted: "2026-04-07" },
+      { id: 4, title: "Hamlet — Off-Broadway Revival", production: "Stagewright Theater Co.", type: "Theater", location: "New York, NY", pay: "$800/week", payType: "Paid", experience: "Professional", union: "AEA", description: "Casting all roles for a modern dress Hamlet. Looking for bold, physical performers with strong verse-speaking ability.", deadline: "2026-05-01", posted: "2026-04-04" },
+      { id: 5, title: "Audiobook Narrator — Sci-Fi Series", production: "Echosphere Audio", type: "Voiceover", location: "Remote", pay: "$250/finished hour", payType: "Paid", experience: "Some Experience", union: "Non-Union", description: "Deep, resonant voice for a 10-book sci-fi series. Must handle multiple character voices and long-form narration. Home studio required.", deadline: "2026-04-30", posted: "2026-04-07" },
+      { id: 6, title: "Athleisure Brand Lookbook", production: "Kinetic Wear", type: "Modeling", location: "Miami, FL", pay: "$1,200/day", payType: "Paid", experience: "Some Experience", union: "Non-Union", description: "Fit male and female models (20-35) for athletic wear lookbook. Must be comfortable with dynamic movement shots.", deadline: "2026-04-22", posted: "2026-04-06" },
+      { id: 7, title: "Product Review Creator — Tech", production: "NovaTech", type: "UGC", location: "Remote", pay: "$500/video", payType: "Paid", experience: "Open Call", union: "Non-Union", description: "Content creators with a natural, relatable on-camera presence for tech product reviews. Must own ring light and decent mic.", deadline: "2026-04-28", posted: "2026-04-08" },
+      { id: 8, title: "Director of Photography", production: "Meridian Film (see Lead Role)", type: "Crew", location: "Los Angeles, CA", pay: "$4,000/week", payType: "Paid", experience: "Professional", union: "IATSE", description: "Experienced DP for a 6-week indie feature shoot. Arri Alexa Mini LF. Moody, desaturated look. Reel required.", deadline: "2026-04-25", posted: "2026-04-06" },
+      { id: 9, title: "Supporting — 'Glass Garden'", production: "Prism Studios", type: "Film", location: "Vancouver, BC", pay: "$2,000/week", payType: "Paid", experience: "Some Experience", union: "Non-Union", description: "Male, 20-28, quiet and contemplative best friend role in a coming-of-age drama. Must be comfortable with emotional scenes.", deadline: "2026-04-27", posted: "2026-04-08" },
+      { id: 10, title: "Background Extras — Period Drama", production: "Regency Films", type: "TV", location: "London, UK", pay: "$150/day", payType: "Paid", experience: "Open Call", union: "Non-Union", description: "100+ extras needed for a Victorian-era drama series. All ages, all types. Costume fitting required before shoot dates.", deadline: "2026-05-05", posted: "2026-04-07" },
+      { id: 11, title: "E-Learning Narrator — Corporate", production: "LearnFlow Inc.", type: "Voiceover", location: "Remote", pay: "$200/module", payType: "Paid", experience: "Open Call", union: "Non-Union", description: "Clear, warm, professional voice for corporate training modules. American English, neutral accent. ~15 modules total.", deadline: "2026-04-19", posted: "2026-04-05" },
+      { id: 12, title: "Student Short Film — 'Ember'", production: "NYU Tisch", type: "Film", location: "New York, NY", pay: "Copy/Credit", payType: "Unpaid", experience: "Open Call", union: "Non-Union", description: "Thesis film seeks female lead (18-25) and male supporting (20-30). A story about grief and reconnection. Great for reel building.", deadline: "2026-04-15", posted: "2026-04-03" },
+      { id: 13, title: "Fashion Editorial — Magazine Spread", production: "Luxe Magazine", type: "Modeling", location: "Paris, FR", pay: "$2,000/day", payType: "Paid", experience: "Professional", union: "Non-Union", description: "High fashion editorial shoot for print magazine. Female models 5'9\"+, strong editorial book required. Agency submissions welcome.", deadline: "2026-04-24", posted: "2026-04-08" },
+      { id: 14, title: "Lifestyle Content Creator — Wellness", production: "Aura Health", type: "UGC", location: "Remote", pay: "$350/video", payType: "Paid", experience: "Open Call", union: "Non-Union", description: "Wellness-focused creators for authentic product integration content. Must have established social presence (5k+ followers preferred).", deadline: "2026-04-21", posted: "2026-04-06" },
+      { id: 15, title: "Sound Designer — Indie Horror", production: "DarkFrame Productions", type: "Crew", location: "Austin, TX", pay: "$2,500 flat", payType: "Paid", experience: "Some Experience", union: "Non-Union", description: "Creative sound designer for a low-budget horror feature. Must have own DAW setup. Prior horror/thriller work a strong plus.", deadline: "2026-04-29", posted: "2026-04-07" }
+    ];
+
+    AppState.talent = [
+      { id: 1, name: "Maya Rodriguez", type: "Actor", gender: "Female", age: 28, location: "Los Angeles, CA", represented: true, skills: ["Drama", "Comedy", "Stage Combat", "Spanish Fluent"], bio: "Classically trained actress with 6 years of stage and screen experience. BFA from Yale School of Drama. Recent credits include 'The Divide' (Sundance 2025) and Off-Broadway's 'Celestial Bodies.'", experience: ["Lead — 'The Divide' (Feature Film)", "Ensemble — 'Celestial Bodies' (Off-Broadway)", "Guest Star — 'Northbound' (HBO)"] },
+      { id: 2, name: "James Whitfield", type: "Actor", gender: "Male", age: 34, location: "New York, NY", represented: true, skills: ["Shakespeare", "On-Camera", "Dialects", "Movement"], bio: "Versatile stage and screen actor specializing in classical and contemporary drama. Juilliard trained. AEA and SAG-AFTRA member.", experience: ["Hamlet — 'Hamlet' (Public Theater)", "Co-Lead — 'Riverton' (Netflix)", "Supporting — 'Cold Harbor' (Feature)"] },
+      { id: 3, name: "Aisha Coleman", type: "Voiceover", gender: "Female", age: 31, location: "Atlanta, GA", represented: false, skills: ["Narration", "Character Voices", "Commercial", "Audiobook"], bio: "Full-time voice actress with a warm, versatile instrument. Home studio with Source-Connect. Over 40 audiobooks narrated.", experience: ["Narrator — 'The Ember Chronicles' (Audible)", "National — Toyota Campaign", "Character — 'StarVeil' (Animated Series)"] },
+      { id: 4, name: "Daniel Park", type: "Model", gender: "Male", age: 25, location: "Miami, FL", represented: true, skills: ["Commercial Print", "Runway", "Fitness", "Lifestyle"], bio: "Signed model with 4 years experience in commercial and editorial work. 6'1\", athletic build. Traveled internationally for campaigns.", experience: ["Campaign — Nike Running 2025", "Editorial — GQ Korea", "Runway — NYFW 2024, Milan 2025"] },
+      { id: 5, name: "Sophia Chen", type: "Actor", gender: "Female", age: 22, location: "Vancouver, BC", represented: false, skills: ["Comedy", "Improv", "Mandarin", "Singing"], bio: "Fresh, natural comedic talent with improv training at Second City. Looking for representation and first major break.", experience: ["Lead — 'Roommates' (Web Series)", "Ensemble — Second City Touring", "Supporting — 'Dim Sum & Then Some' (Short)"] },
+      { id: 6, name: "Marcus Thompson", type: "Crew", gender: "Male", age: 38, location: "Austin, TX", represented: false, skills: ["Cinematography", "Lighting", "Color Grading", "Drone"], bio: "DP with 12 years experience across features, docs, and commercials. Arri certified. Own camera and lens package.", experience: ["DP — 'Desert Hymn' (SXSW 2025)", "DP — Nike 'Move Free' Campaign", "Camera Op — 'The Ranch' (Season 3)"] },
+      { id: 7, name: "Elena Vasquez", type: "Model", gender: "Female", age: 27, location: "New York, NY", represented: true, skills: ["High Fashion", "Beauty", "Editorial", "Commercial"], bio: "Signed with Elite Models. 5'10\", striking features. Extensive editorial and campaign experience across Europe and US.", experience: ["Cover — Vogue Portugal", "Campaign — Dior Beauty 2025", "Editorial — Harper's Bazaar, Elle"] },
+      { id: 8, name: "Tyler Brooks", type: "Actor", gender: "Male", age: 19, location: "Chicago, IL", represented: false, skills: ["Theater", "Musical Theater", "Dance", "Guitar"], bio: "Young talent with strong musical theater background. Looking to transition into screen work. Energetic and dedicated.", experience: ["Lead — 'Spring Awakening' (Regional)", "Ensemble — 'Newsies' (National Tour)", "Lead — 'Ember' (Student Film)"] },
+      { id: 9, name: "Priya Sharma", type: "Voiceover", gender: "Female", age: 29, location: "Remote", represented: false, skills: ["Animation", "Video Games", "Commercial", "Hindi/English"], bio: "Bilingual voice actress with a gift for character work. Professional home studio. Clients include major gaming studios.", experience: ["Lead Voice — 'Phantasm Online' (Video Game)", "National — Google India Campaign", "Supporting — 'Cosmic Paws' (Animated)"] },
+      { id: 10, name: "Alex Rivera", type: "Crew", gender: "Non-Binary", age: 30, location: "Los Angeles, CA", represented: false, skills: ["Editing", "VFX", "Motion Graphics", "Sound Design"], bio: "Multi-disciplinary post-production artist with credits on festival films and streaming content. Avid, DaVinci, After Effects.", experience: ["Editor — 'Threshold' (A24 Short)", "VFX — 'The Wanderers' (Hulu)", "Motion Design — Apple Event 2025"] }
+    ];
+
+    AppState.articles = [
+      { id: 1, title: "10 Monologues Casting Directors Actually Want to See", author: "Rachel Kim", date: "2026-04-07", category: "Audition Prep", excerpt: "Tired of the same overdone pieces? Here are 10 fresh, castable monologues that showcase range without the eye-rolls.", body: "" },
+      { id: 2, title: "How to Build a Reel When You Have No Credits", author: "Marcus Webb", date: "2026-04-05", category: "Career Advice", excerpt: "No footage? No problem. A practical guide to creating a compelling demo reel from scratch using student films, self-tapes, and creative projects.", body: "" },
+      { id: 3, title: "The Self-Tape Revolution: Why It's Here to Stay", author: "Jasmine Torres", date: "2026-04-03", category: "Industry News", excerpt: "Post-pandemic casting has permanently shifted. Here's how to make your self-tape setup rival a professional studio.", body: "" },
+      { id: 4, title: "Voice Acting 101: Breaking Into the Booth", author: "Aisha Coleman", date: "2026-04-01", category: "Acting Tips", excerpt: "From building a home studio to landing your first audiobook gig — a working voice actor's honest guide for newcomers.", body: "" },
+      { id: 5, title: "What Casting Directors Wish You Knew About Callbacks", author: "David Chen", date: "2026-03-29", category: "Audition Prep", excerpt: "You got the callback — now what? Industry insiders share the mistakes that kill momentum and the moves that book roles.", body: "" },
+      { id: 6, title: "Navigating Non-Union Work Without Selling Yourself Short", author: "Sarah Mitchell", date: "2026-03-27", category: "Career Advice", excerpt: "Non-union doesn't mean unprofessional. How to evaluate offers, set boundaries, and build credits that matter.", body: "" },
+      { id: 7, title: "AI in Casting: Threat, Tool, or Both?", author: "Jordan Blake", date: "2026-03-25", category: "Industry News", excerpt: "As AI reshapes the entertainment pipeline, we look at what it means for actors, models, and the audition process.", body: "" },
+      { id: 8, title: "The Actor's Guide to Cold Emailing Directors", author: "Tyler Nguyen", date: "2026-03-22", category: "Acting Tips", excerpt: "A tactful, proven email framework that gets read — plus real examples from actors who landed meetings this way.", body: "" }
+    ];
+
+    // ============ SPA ROUTER ============
+    const routes = { '': 'home', '/': 'home', '/jobs': 'jobs', '/talent': 'talent', '/post': 'post', '/editorial': 'editorial', '/checker': 'checker', '/dashboard': 'dashboard' };
+
+    function navigate(page) {
+      AppState.currentPage = page;
+      document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+      const section = document.getElementById('page-' + page);
+      if (section) section.classList.add('active');
+      // Update nav active states
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.toggle('text-gold-400', link.dataset.page === page);
+        link.classList.toggle('text-cream/70', link.dataset.page !== page);
+      });
+      // Trigger section renderers
+      if (page === 'jobs') renderJobs();
+      if (page === 'talent') renderTalent();
+      if (page === 'editorial') renderEditorial();
+      if (page === 'dashboard') renderDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Close mobile menu
+      document.getElementById('mobile-menu').classList.add('hidden');
+    }
+
+    function handleRoute() {
+      const hash = window.location.hash.replace('#', '') || '/';
+      const page = routes[hash] || 'home';
+      navigate(page);
+    }
+
+    window.addEventListener('hashchange', handleRoute);
+
+    // ============ AUTH ============
+    function openAuthModal(tab) {
+      document.getElementById('auth-modal').classList.remove('hidden');
+      switchAuthTab(tab || 'signin');
+    }
+    function closeAuthModal() { document.getElementById('auth-modal').classList.add('hidden'); }
+
+    function switchAuthTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach(t => {
+        const isActive = (tab === 'signin' && t.id === 'auth-tab-signin') || (tab === 'signup' && t.id === 'auth-tab-signup');
+        t.className = `auth-tab flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors ${isActive ? 'bg-charcoal-700 text-cream' : 'text-cream/50 hover:text-cream/70'}`;
+      });
+      document.querySelectorAll('.auth-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`auth-panel-${tab}`).classList.remove('hidden');
+    }
+
+    function signIn() {
+      const btn = document.getElementById('google-signin-btn');
+      if (btn) { btn.innerHTML = '<div class="w-5 h-5 border-2 border-charcoal-900 border-t-transparent rounded-full animate-spin"></div> Signing in...'; btn.disabled = true; }
+      setTimeout(() => {
+        AppState.user = { name: 'Alex Morgan', email: 'alex.morgan@gmail.com', initial: 'A', savedJobs: [1, 5, 9], applications: [
+          { jobId: 3, status: 'Submitted', date: '2026-04-08' },
+          { jobId: 4, status: 'Under Review', date: '2026-04-06' },
+          { jobId: 9, status: 'Callback', date: '2026-04-05' }
+        ], postings: [] };
+        updateAuthUI();
+        closeAuthModal();
+      }, 1500);
+    }
+
+    function signUp() {
+      const btn = document.getElementById('google-signup-btn');
+      if (btn) { btn.innerHTML = '<div class="w-5 h-5 border-2 border-charcoal-900 border-t-transparent rounded-full animate-spin"></div> Creating account...'; btn.disabled = true; }
+      setTimeout(() => {
+        AppState.user = { name: 'New User', email: 'newuser@gmail.com', initial: 'N', savedJobs: [], applications: [], postings: [] };
+        updateAuthUI();
+        closeAuthModal();
+        navigate('dashboard');
+      }, 1800);
+    }
+
+    function signOut() {
+      AppState.user = null;
+      updateAuthUI();
+      document.getElementById('user-menu').classList.add('hidden');
+      if (AppState.currentPage === 'dashboard') navigate('home');
+    }
+
+    function updateAuthUI() {
+      const signedOut = document.getElementById('auth-signed-out');
+      const signedIn = document.getElementById('auth-signed-in');
+      const avatarBtn = document.getElementById('user-avatar-btn');
+      if (AppState.user) {
+        signedOut.classList.add('hidden');
+        signedIn.classList.remove('hidden');
+        signedIn.classList.add('flex');
+        avatarBtn.textContent = AppState.user.initial;
+      } else {
+        signedOut.classList.remove('hidden');
+        signedIn.classList.add('hidden');
+        signedIn.classList.remove('flex');
+      }
+    }
+
+    function toggleUserMenu() {
+      document.getElementById('user-menu').classList.toggle('hidden');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    // Close menus on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#user-avatar-btn') && !e.target.closest('#user-menu')) {
+        document.getElementById('user-menu').classList.add('hidden');
+      }
+    });
+
+    // ============ RENDER PLACEHOLDERS ============
+    function renderJobs() {
+      const type = document.getElementById('filter-type')?.value || '';
+      const location = document.getElementById('filter-location')?.value?.toLowerCase() || '';
+      const pay = document.getElementById('filter-pay')?.value || '';
+      const exp = document.getElementById('filter-exp')?.value || '';
+      const sort = document.getElementById('filter-sort')?.value || 'newest';
+
+      let filtered = AppState.jobs.filter(j => {
+        if (type && j.type !== type) return false;
+        if (location && !j.location.toLowerCase().includes(location)) return false;
+        if (pay && j.payType !== pay) return false;
+        if (exp && j.experience !== exp) return false;
+        return true;
+      });
+
+      if (sort === 'deadline') filtered.sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+      else filtered.sort((a, b) => new Date(b.posted) - new Date(a.posted));
+
+      const grid = document.getElementById('jobs-grid');
+      const count = document.getElementById('jobs-count');
+      if (count) count.textContent = `${filtered.length} casting call${filtered.length !== 1 ? 's' : ''} found`;
+
+      if (!grid) return;
+      grid.innerHTML = filtered.map((j, i) => `
+        <div class="card-hover bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-5 flex flex-col" style="animation: slideUp 0.4s ease-out ${i * 0.05}s both">
+          <div class="flex items-start justify-between mb-3">
+            <span class="badge ${getBadgeClass(j.type)}">${j.type}</span>
+            <span class="text-xs text-cream/30">${j.posted}</span>
+          </div>
+          <h3 class="font-display text-lg font-semibold mb-1 leading-snug">${j.title}</h3>
+          <p class="text-sm text-gold-400/70 mb-2">${j.production}</p>
+          <p class="text-sm text-cream/50 leading-relaxed mb-4 flex-1 line-clamp-3" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${j.description}</p>
+          <div class="flex flex-wrap gap-2 text-xs text-cream/40 mb-4">
+            <span class="flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg> ${j.location}</span>
+            <span class="flex items-center gap-1"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg> ${j.pay}</span>
+            <span>${j.experience}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-cream/30">Deadline: ${j.deadline}</span>
+            <button onclick="${AppState.user ? `alert('Application submitted for: ${j.title.replace(/'/g, "\\'")}')` : 'openAuthModal()'}" class="btn-gold text-xs py-1.5 px-4">Apply</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearJobFilters() {
+      ['filter-type', 'filter-pay', 'filter-exp'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      const loc = document.getElementById('filter-location'); if (loc) loc.value = '';
+      const sort = document.getElementById('filter-sort'); if (sort) sort.value = 'newest';
+      renderJobs();
+    }
+
+    function renderTalent(typeFilter) {
+      const filter = typeFilter !== undefined ? typeFilter : (AppState.filters.talent.type || '');
+      AppState.filters.talent.type = filter;
+      const filtered = filter ? AppState.talent.filter(t => t.type === filter) : AppState.talent;
+
+      const grid = document.getElementById('talent-grid');
+      if (!grid) return;
+      grid.innerHTML = filtered.map((t, i) => {
+        const gradients = ['from-blue-500 to-purple-600', 'from-rose-500 to-amber-500', 'from-emerald-500 to-teal-600', 'from-orange-500 to-red-600', 'from-cyan-400 to-blue-500'];
+        const grad = gradients[t.id % gradients.length];
+        return `
+        <div class="card-hover bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-5 text-center cursor-pointer" onclick="openTalentModal(${t.id})" style="animation: slideUp 0.4s ease-out ${i * 0.06}s both">
+          <div class="w-20 h-20 rounded-full bg-gradient-to-br ${grad} flex items-center justify-center mx-auto mb-4 text-white font-display font-bold text-2xl">${t.name.split(' ').map(n=>n[0]).join('')}</div>
+          <h3 class="font-display text-lg font-semibold">${t.name}</h3>
+          <p class="text-sm text-gold-400/70 mb-1">${t.type}${t.represented ? ' · Represented' : ''}</p>
+          <p class="text-xs text-cream/40 mb-3">${t.location}</p>
+          <div class="flex flex-wrap justify-center gap-1.5">
+            ${t.skills.slice(0, 3).map(s => `<span class="text-[0.65rem] bg-charcoal-700 text-cream/50 px-2 py-0.5 rounded-full">${s}</span>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function filterTalent(type) {
+      document.querySelectorAll('.talent-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.type === type;
+        btn.className = `talent-filter-btn badge ${isActive ? 'bg-gold-500/20 text-gold-400' : 'bg-charcoal-700 text-cream/60'} px-4 py-1.5 text-sm cursor-pointer hover:bg-${isActive ? 'gold-500/30' : 'charcoal-600'} transition-colors`;
+      });
+      renderTalent(type);
+    }
+
+    function openTalentModal(id) {
+      const t = AppState.talent.find(x => x.id === id);
+      if (!t) return;
+      const gradients = ['from-blue-500 to-purple-600', 'from-rose-500 to-amber-500', 'from-emerald-500 to-teal-600', 'from-orange-500 to-red-600', 'from-cyan-400 to-blue-500'];
+      const grad = gradients[t.id % gradients.length];
+      document.getElementById('talent-modal-content').innerHTML = `
+        <div class="p-8">
+          <div class="flex items-start justify-between mb-6">
+            <div class="flex items-center gap-5">
+              <div class="w-20 h-20 rounded-full bg-gradient-to-br ${grad} flex items-center justify-center text-white font-display font-bold text-2xl shrink-0">${t.name.split(' ').map(n=>n[0]).join('')}</div>
+              <div>
+                <h2 class="font-display text-2xl font-bold">${t.name}</h2>
+                <p class="text-gold-400">${t.type}${t.represented ? ' · Represented' : ''}</p>
+                <p class="text-sm text-cream/40">${t.location} · ${t.gender}, ${t.age}</p>
+              </div>
+            </div>
+            <button onclick="closeTalentModal()" class="text-cream/40 hover:text-cream text-2xl">&times;</button>
+          </div>
+          <p class="text-cream/70 leading-relaxed mb-6">${t.bio}</p>
+          <div class="mb-6">
+            <h4 class="text-xs text-cream/40 uppercase tracking-wider mb-2">Skills</h4>
+            <div class="flex flex-wrap gap-2">${t.skills.map(s => `<span class="text-xs bg-charcoal-700 text-cream/60 px-3 py-1 rounded-full">${s}</span>`).join('')}</div>
+          </div>
+          <div class="mb-6">
+            <h4 class="text-xs text-cream/40 uppercase tracking-wider mb-2">Experience</h4>
+            <ul class="space-y-1.5">${t.experience.map(e => `<li class="text-sm text-cream/60 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold-500 shrink-0"></span>${e}</li>`).join('')}</ul>
+          </div>
+          <button class="btn-gold w-full" onclick="alert('Contact request sent to ${t.name}')">Contact ${t.name.split(' ')[0]}</button>
+        </div>`;
+      document.getElementById('talent-modal').classList.remove('hidden');
+    }
+
+    function closeTalentModal() { document.getElementById('talent-modal').classList.add('hidden'); }
+
+    function renderEditorial(catFilter) {
+      const filter = catFilter !== undefined ? catFilter : '';
+      const filtered = filter ? AppState.articles.filter(a => a.category === filter) : AppState.articles;
+      const catColors = { 'Audition Prep': 'bg-blue-500/15 text-blue-400', 'Career Advice': 'bg-emerald-500/15 text-emerald-400', 'Industry News': 'bg-purple-500/15 text-purple-400', 'Acting Tips': 'bg-amber-500/15 text-amber-400' };
+      const thumbGrads = ['from-indigo-900 to-blue-700', 'from-emerald-900 to-teal-700', 'from-purple-900 to-fuchsia-700', 'from-amber-900 to-orange-700', 'from-rose-900 to-pink-700', 'from-cyan-900 to-blue-700', 'from-violet-900 to-indigo-700', 'from-lime-900 to-green-700'];
+
+      const grid = document.getElementById('articles-grid');
+      if (!grid) return;
+      grid.innerHTML = filtered.map((a, i) => `
+        <div class="card-hover bg-charcoal-800 border border-charcoal-700/50 rounded-xl overflow-hidden" style="animation: slideUp 0.4s ease-out ${i * 0.06}s both">
+          <div class="h-40 bg-gradient-to-br ${thumbGrads[a.id % thumbGrads.length]} flex items-center justify-center">
+            <svg class="w-10 h-10 text-white/20" fill="none" stroke="currentColor" stroke-width="1" viewBox="0 0 24 24"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+          </div>
+          <div class="p-5">
+            <div class="flex items-center gap-2 mb-3">
+              <span class="badge ${catColors[a.category] || 'bg-charcoal-700 text-cream/50'}">${a.category}</span>
+              <span class="text-xs text-cream/30">${a.date}</span>
+            </div>
+            <h3 class="font-display text-lg font-semibold mb-2 leading-snug">${a.title}</h3>
+            <p class="text-sm text-cream/50 leading-relaxed mb-3">${a.excerpt}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-cream/30">By ${a.author}</span>
+              <button class="text-xs text-gold-400 hover:text-gold-300 transition-colors">Read More →</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterArticles(cat) {
+      document.querySelectorAll('.article-filter-btn').forEach(btn => {
+        const isActive = btn.dataset.cat === cat;
+        btn.className = `article-filter-btn badge ${isActive ? 'bg-gold-500/20 text-gold-400' : 'bg-charcoal-700 text-cream/60'} px-4 py-1.5 text-sm cursor-pointer hover:bg-${isActive ? 'gold-500/30' : 'charcoal-600'} transition-colors`;
+      });
+      renderEditorial(cat);
+    }
+
+    // ============ POST A JOB ============
+    function updatePostPreview() {
+      const title = document.getElementById('post-title')?.value;
+      const production = document.getElementById('post-production')?.value;
+      const type = document.getElementById('post-type')?.value;
+      const desc = document.getElementById('post-desc')?.value;
+      const location = document.getElementById('post-location')?.value;
+      const pay = document.getElementById('post-pay')?.value;
+      const exp = document.getElementById('post-exp')?.value;
+      const deadline = document.getElementById('post-deadline')?.value;
+
+      if (!title && !desc) {
+        document.getElementById('post-preview').innerHTML = '<div class="text-cream/30 text-sm italic">Start filling in the form to see a preview...</div>';
+        return;
+      }
+
+      document.getElementById('post-preview').innerHTML = `
+        <div class="bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-5">
+          ${type ? `<span class="badge ${getBadgeClass(type)} mb-3">${type}</span>` : ''}
+          <h3 class="font-display text-lg font-semibold mb-1">${title || 'Untitled'}</h3>
+          ${production ? `<p class="text-sm text-gold-400/70 mb-2">${production}</p>` : ''}
+          ${desc ? `<p class="text-sm text-cream/50 leading-relaxed mb-3">${desc}</p>` : ''}
+          <div class="flex flex-wrap gap-3 text-xs text-cream/40">
+            ${location ? `<span>📍 ${location}</span>` : ''}
+            ${pay ? `<span>💰 ${pay}</span>` : ''}
+            ${exp ? `<span>${exp}</span>` : ''}
+            ${deadline ? `<span>Deadline: ${deadline}</span>` : ''}
+          </div>
+        </div>`;
+    }
+
+    function submitJob() {
+      if (!AppState.user) { openAuthModal(); return; }
+      const title = document.getElementById('post-title')?.value;
+      const type = document.getElementById('post-type')?.value;
+      const desc = document.getElementById('post-desc')?.value;
+      if (!title || !type || !desc) { alert('Please fill in the required fields (Title, Type, Description)'); return; }
+
+      const newJob = {
+        id: AppState.jobs.length + 1,
+        title, production: document.getElementById('post-production')?.value || '',
+        type, location: document.getElementById('post-location')?.value || 'Remote',
+        pay: document.getElementById('post-pay')?.value || 'TBD',
+        payType: document.getElementById('post-pay')?.value ? 'Paid' : 'Unpaid',
+        experience: document.getElementById('post-exp')?.value || 'Open Call',
+        union: 'Non-Union',
+        description: desc,
+        deadline: document.getElementById('post-deadline')?.value || '2026-05-01',
+        posted: new Date().toISOString().split('T')[0]
+      };
+      AppState.jobs.unshift(newJob);
+      if (AppState.user) AppState.user.postings.push(newJob.id);
+      document.getElementById('post-success').classList.remove('hidden');
+    }
+
+    // ============ BTS CHECKER ============
+    function checkerNext(step) {
+      document.querySelectorAll('.checker-step').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`checker-step-${step}`).classList.remove('hidden');
+      [1,2,3].forEach(n => {
+        const dot = document.getElementById(`step-dot-${n}`);
+        dot.className = `w-3 h-3 rounded-full transition-colors ${n <= step ? 'bg-gold-500' : 'bg-charcoal-600'}`;
+      });
+    }
+
+    function runChecker() {
+      const interest = document.getElementById('checker-interest')?.value || '';
+      const genre = document.getElementById('checker-genre')?.value || '';
+      const locationPref = document.getElementById('checker-location')?.value || '';
+      const exp = document.getElementById('checker-exp')?.value || '';
+      const skills = document.getElementById('checker-skills')?.value?.toLowerCase() || '';
+      const payPref = document.getElementById('checker-pay')?.value || '';
+      const goals = document.getElementById('checker-goals')?.value?.toLowerCase() || '';
+
+      // Map interest to job types
+      const typeMap = { 'Acting': ['Film', 'TV', 'Theater', 'Commercial'], 'Modeling': ['Modeling', 'Commercial', 'UGC'], 'Voiceover': ['Voiceover'], 'Crew': ['Crew'], 'Content Creation': ['UGC', 'Commercial'] };
+      const matchTypes = typeMap[interest] || Object.values(typeMap).flat();
+
+      // Score jobs
+      let scored = AppState.jobs.map(j => {
+        let score = 0;
+        if (matchTypes.includes(j.type)) score += 40;
+        if (locationPref === 'Anywhere' || locationPref === 'Willing to Travel') score += 10;
+        else if (locationPref === 'Remote Only' && j.location.toLowerCase().includes('remote')) score += 20;
+        if (payPref === 'Any (including unpaid for experience)') score += 5;
+        else if (j.payType === 'Paid') score += 15;
+        if (exp === 'Complete Beginner' && j.experience === 'Open Call') score += 20;
+        else if (exp === 'Working Professional' && j.experience === 'Professional') score += 20;
+        else if (j.experience === 'Some Experience') score += 10;
+        // Keyword matching
+        const jDesc = (j.description + ' ' + j.title).toLowerCase();
+        if (genre && jDesc.includes(genre.toLowerCase())) score += 15;
+        if (skills) { skills.split(/[,\s]+/).forEach(s => { if (s.length > 2 && jDesc.includes(s)) score += 5; }); }
+        return { ...j, score: Math.min(score, 98) };
+      }).filter(j => j.score > 15).sort((a, b) => b.score - a.score).slice(0, 5);
+
+      // Render matches
+      document.getElementById('checker-matches').innerHTML = `
+        <h3 class="font-display text-lg font-semibold mb-4">Top Job Matches</h3>
+        ${scored.length ? scored.map(j => `
+          <div class="bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-4 flex items-center justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <span class="badge ${getBadgeClass(j.type)}">${j.type}</span>
+                <span class="text-xs text-gold-400 font-semibold">${j.score}% match</span>
+              </div>
+              <h4 class="font-display font-semibold">${j.title}</h4>
+              <p class="text-sm text-cream/40">${j.location} · ${j.pay}</p>
+            </div>
+            <a href="#/jobs" class="btn-gold text-xs py-1.5 px-4 shrink-0 ml-4">View</a>
+          </div>
+        `).join('') : '<p class="text-cream/40">No strong matches found. Try broadening your preferences.</p>'}`;
+
+      // Skills recommendations
+      const skillRecs = { 'Acting': ['Take an on-camera technique class', 'Practice cold reading daily', 'Build a self-tape setup at home', 'Study Meisner or Stanislavski method'],
+        'Modeling': ['Build a diverse portfolio with test shoots', 'Practice posing and movement', 'Learn about lighting angles', 'Network with photographers on Instagram'],
+        'Voiceover': ['Invest in a quality home studio', 'Practice character differentiation daily', 'Get coaching from a working VO artist', 'Create demos for each genre'],
+        'Crew': ['Assist on indie sets to build credits', 'Learn adjacent skills (lighting, sound, etc.)', 'Build a portfolio website', 'Join local film commissions'],
+        'Content Creation': ['Define your niche and visual style', 'Post consistently on 2-3 platforms', 'Learn basic video editing', 'Study successful UGC creators in your space'] };
+      const recs = skillRecs[interest] || skillRecs['Acting'];
+      document.getElementById('checker-skills-rec').innerHTML = `
+        <h3 class="font-display text-lg font-semibold mb-4">Skills to Develop</h3>
+        <ul class="space-y-2">${recs.map(r => `<li class="text-sm text-cream/60 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-gold-500 shrink-0"></span>${r}</li>`).join('')}</ul>`;
+
+      // Article recommendations
+      const artRecs = AppState.articles.filter(a => {
+        if (interest === 'Voiceover' && a.title.toLowerCase().includes('voice')) return true;
+        if (goals.includes('reel') && a.title.toLowerCase().includes('reel')) return true;
+        if (goals.includes('audition') && a.category === 'Audition Prep') return true;
+        if (exp === 'Complete Beginner') return true;
+        return a.category === 'Career Advice' || a.category === 'Acting Tips';
+      }).slice(0, 3);
+      document.getElementById('checker-articles-rec').innerHTML = `
+        <h3 class="font-display text-lg font-semibold mb-4">Recommended Reading</h3>
+        <div class="space-y-3">${artRecs.map(a => `
+          <a href="#/editorial" class="block p-3 bg-charcoal-700/30 rounded-lg hover:bg-charcoal-700/50 transition-colors">
+            <h4 class="text-sm font-semibold">${a.title}</h4>
+            <p class="text-xs text-cream/40 mt-1">By ${a.author} · ${a.category}</p>
+          </a>`).join('')}</div>`;
+
+      document.getElementById('checker-wizard').classList.add('hidden');
+      document.getElementById('checker-results').classList.remove('hidden');
+    }
+
+    function resetChecker() {
+      document.getElementById('checker-wizard').classList.remove('hidden');
+      document.getElementById('checker-results').classList.add('hidden');
+      checkerNext(1);
+    }
+
+    // ============ DASHBOARD ============
+    function renderDashboard() {
+      if (!AppState.user) {
+        document.getElementById('dash-noauth').classList.remove('hidden');
+        document.getElementById('dash-auth').classList.add('hidden');
+        return;
+      }
+      document.getElementById('dash-noauth').classList.add('hidden');
+      document.getElementById('dash-auth').classList.remove('hidden');
+      document.getElementById('dash-avatar').textContent = AppState.user.initial;
+      document.getElementById('dash-name').textContent = AppState.user.name;
+      document.getElementById('dash-email').textContent = AppState.user.email;
+      document.getElementById('dash-apps').textContent = AppState.user.applications.length;
+      document.getElementById('dash-saved').textContent = AppState.user.savedJobs.length;
+      switchDashTab('applications');
+    }
+
+    function switchDashTab(tab) {
+      document.querySelectorAll('.dash-tab').forEach(t => {
+        const isActive = t.dataset.tab === tab;
+        t.className = `dash-tab px-4 py-2.5 text-sm font-medium ${isActive ? 'text-gold-400 border-b-2 border-gold-500' : 'text-cream/40 border-b-2 border-transparent hover:text-cream/70'} transition-colors`;
+      });
+      const content = document.getElementById('dash-tab-content');
+      if (!AppState.user) return;
+
+      if (tab === 'applications') {
+        const statusColors = { 'Submitted': 'bg-blue-500/15 text-blue-400', 'Under Review': 'bg-amber-500/15 text-amber-400', 'Callback': 'bg-emerald-500/15 text-emerald-400', 'Declined': 'bg-rose-500/15 text-rose-400' };
+        content.innerHTML = AppState.user.applications.length ? AppState.user.applications.map(app => {
+          const job = AppState.jobs.find(j => j.id === app.jobId);
+          return job ? `
+            <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-4 mb-3 flex items-center justify-between">
+              <div>
+                <h4 class="font-semibold">${job.title}</h4>
+                <p class="text-sm text-cream/40">${job.production} · Applied ${app.date}</p>
+              </div>
+              <span class="badge ${statusColors[app.status] || ''}">${app.status}</span>
+            </div>` : '';
+        }).join('') : '<p class="text-cream/40 py-8 text-center">No applications yet. <a href="#/jobs" class="text-gold-400 hover:underline">Browse castings</a> to get started.</p>';
+      } else if (tab === 'saved') {
+        const savedJobs = AppState.jobs.filter(j => AppState.user.savedJobs.includes(j.id));
+        content.innerHTML = savedJobs.length ? savedJobs.map(j => `
+          <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-4 mb-3 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2 mb-1"><span class="badge ${getBadgeClass(j.type)}">${j.type}</span></div>
+              <h4 class="font-semibold">${j.title}</h4>
+              <p class="text-sm text-cream/40">${j.location} · ${j.pay}</p>
+            </div>
+            <button onclick="removeSaved(${j.id})" class="text-xs text-rose-500 hover:text-rose-400 transition-colors">Remove</button>
+          </div>`).join('') : '<p class="text-cream/40 py-8 text-center">No saved jobs yet.</p>';
+      } else if (tab === 'postings') {
+        const posted = AppState.jobs.filter(j => AppState.user.postings.includes(j.id));
+        content.innerHTML = posted.length ? posted.map(j => `
+          <div class="bg-charcoal-800/60 border border-charcoal-700/50 rounded-xl p-4 mb-3">
+            <div class="flex items-center gap-2 mb-1"><span class="badge ${getBadgeClass(j.type)}">${j.type}</span></div>
+            <h4 class="font-semibold">${j.title}</h4>
+            <p class="text-sm text-cream/40">${j.location} · Posted ${j.posted}</p>
+          </div>`).join('') : '<p class="text-cream/40 py-8 text-center">You haven\'t posted any casting calls yet. <a href="#/post" class="text-gold-400 hover:underline">Post one now</a>.</p>';
+      }
+    }
+
+    function removeSaved(jobId) {
+      if (!AppState.user) return;
+      AppState.user.savedJobs = AppState.user.savedJobs.filter(id => id !== jobId);
+      document.getElementById('dash-saved').textContent = AppState.user.savedJobs.length;
+      switchDashTab('saved');
+    }
+
+    // ============ FEATURED JOBS (HOME) ============
+    function renderFeaturedJobs() {
+      const grid = document.getElementById('featured-jobs');
+      if (!grid) return;
+      const featured = AppState.jobs.slice(0, 3);
+      grid.innerHTML = featured.map((j, i) => `
+        <div class="card-hover bg-charcoal-800 border border-charcoal-700/50 rounded-xl p-5" style="animation: slideUp 0.5s ease-out ${i * 0.1}s both">
+          <span class="badge ${getBadgeClass(j.type)} mb-3">${j.type}</span>
+          <h3 class="font-display text-lg font-semibold mb-1">${j.title}</h3>
+          <p class="text-sm text-gold-400/70 mb-2">${j.production}</p>
+          <p class="text-sm text-cream/50 leading-relaxed mb-3" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${j.description}</p>
+          <div class="flex items-center justify-between text-xs text-cream/40">
+            <span>${j.location}</span>
+            <span>${j.pay}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getBadgeClass(type) {
+      const map = { Film: 'badge-film', TV: 'badge-tv', Commercial: 'badge-commercial', Theater: 'badge-theater', Voiceover: 'badge-voiceover', Modeling: 'badge-modeling', UGC: 'badge-ugc', Crew: 'badge-crew' };
+      return map[type] || 'badge-film';
+    }
+
+    // ============ INIT ============
+    renderFeaturedJobs();
+    handleRoute();
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"75124c326cb447fe934cde04713ae013","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
